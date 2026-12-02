@@ -40,6 +40,7 @@ last_reviewed: 2026-09-16
 |[TimesFM](https://github.com/google-research/timesfm)|TimesFM (Time Series Foundation Model) is a pretrained time-series foundation model developed by Google Research for time-series forecasting.|
 |[Whisper](https://github.com/openai/whisper)|Robust speech recognition via large-scale weak supervision.|
 |[Top GitHub Users By Country](https://github.com/gayanvoice/top-github-users)|Check your ranking among the most active GitHub users in your country.|
+|[GitFut](https://github.com/Younesfdj/gitfut)|Turn your GitHub stats into a World Cup-style player card.|
 
 [⬆ back to top](#table-of-contents)
 
@@ -106,6 +107,7 @@ last_reviewed: 2026-09-16
 |[CLI-Anything](https://github.com/HKUDS/CLI-Anything)|Tools for building command-line interfaces that let AI agents use existing software.|
 |[Headroom](https://github.com/headroomlabs-ai/headroom)|Library, proxy, and MCP server that compresses tool outputs, logs, files, and RAG chunks before they reach the LLM, so coding agents use fewer tokens.|
 |[career-ops](https://github.com/career-ops-hq/career-ops)|AI job search agent that scans job boards, scores each job against your CV, and tailors your resume and cover letter, running as a Claude Code plugin or in Codex and other AI CLIs.|
+|[BLA](https://github.com/qybaihe/bla)|Open-source MCP server and CLI that protects software releases, from JavaScript and Python to native binaries and Android apps, against AI reverse-engineering agents.|
 
 [⬆ back to top](#table-of-contents)
 
