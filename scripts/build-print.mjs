@@ -20,6 +20,9 @@ import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import { toString as mdastToString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
+import { load } from "js-yaml";
+import { slugify, dedupeSlug } from "./lib/markdown-helpers.mjs";
+import { rewriteLink } from "./lib/print-links.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
@@ -28,6 +31,7 @@ const sourceDirs = ["knowledgebase", "shell"];
 const sourceFiles = ["README.md"];
 
 const parser = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm);
+const siteConfig = load(readFileSync(join(root, "_config.yml"), "utf8"));
 
 const printCss = readFileSync(join(root, "assets", "print.css"), "utf8").trim();
 
@@ -50,61 +54,6 @@ function escapeHtml(text) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-}
-
-// Replicates GitHub-style heading slugging: lowercase, drop characters that
-// are not word chars / spaces / hyphens, replace each space with a hyphen, so
-// fragment links (e.g. #table-of-contents) resolve in the print output.
-// Adapted from scripts/build-search-index.mjs, with one deliberate difference:
-// each whitespace char maps to its own hyphen (GitHub behavior) instead of
-// collapsing runs, so "Methods & Data" yields "methods--data" matching the
-// double-hyphen anchors authored in the source TOCs.
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .trim()
-    .replace(/\s/g, "-");
-}
-
-// Mirrors kramdown's intra-document duplicate-anchor handling: the first
-// occurrence keeps the bare slug, later identical headings get "-1", "-2", …
-function dedupeSlug(slug, seen) {
-  const count = seen.get(slug) ?? 0;
-  seen.set(slug, count + 1);
-  return count === 0 ? slug : `${slug}-${count}`;
-}
-
-// Base URL of the published GitHub Pages site (url + baseurl in _config.yml),
-// used as the rewrite target for relative links with no dist/print/ counterpart.
-const siteBase = "https://zlatanstajic.github.io/ultimate-cheatsheet-for-developers/";
-
-// Rewrites relative links ending in .md (with optional #fragment) to .html so
-// the dist/print/ tree is internally navigable; absolute http(s) (and any
-// other scheme) links are left unchanged. Only links resolving into the
-// exported set (knowledgebase/, shell/, or the root README.md) are rewritten —
-// links resolving to the repo-root README.md point at index.html, mirroring
-// the output layout. Anything else relative (website chrome like search.html,
-// or CONTRIBUTING.md / LICENSE.md) has no counterpart in dist/print/, so it is
-// rebased onto the published site rather than left dangling — resolving to the
-// same URL the equivalent link reaches on the live site.
-function rewriteLink(url, ctx) {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith("#") || url.startsWith("//")) {
-    return url;
-  }
-  const match = url.match(/^([^#?]*)\.md(#.*)?$/);
-  if (match) {
-    const fragment = match[2] ?? "";
-    const target = posix.normalize(posix.join(ctx.dirRel, match[1] + ".md"));
-    if (target === "README.md") {
-      return match[1].replace(/README$/, "index") + ".html" + fragment;
-    }
-    if (target.startsWith("knowledgebase/") || target.startsWith("shell/")) {
-      return match[1] + ".html" + fragment;
-    }
-  }
-  const parts = url.match(/^([^#?]*)([#?].*)?$/);
-  return siteBase + posix.normalize(posix.join(ctx.dirRel, parts[1])) + (parts[2] ?? "");
 }
 
 // A paragraph whose only child is a link with "back to top/list/main table"
@@ -148,7 +97,10 @@ function serializeNode(node, ctx) {
     case "inlineCode":
       return `<code>${escapeHtml(node.value)}</code>`;
     case "link":
-      return `<a href="${escapeHtml(rewriteLink(node.url, ctx))}">${serializeChildren(node.children, ctx)}</a>`;
+      return `<a href="${escapeHtml(rewriteLink(node.url, ctx, {
+        baseUrl: `${siteConfig.url}${siteConfig.baseurl}/`,
+        exclusions: siteConfig.exclude ?? [],
+      }))}">${serializeChildren(node.children, ctx)}</a>`;
     case "image":
       return `<img src="${escapeHtml(node.url)}" alt="${escapeHtml(node.alt ?? "")}">`;
     case "strong":

@@ -17,7 +17,9 @@ Contributions are welcome. All participants must follow the [Code of Conduct](CO
    npm test
    ```
 
-   `npm test` runs six gates in order: lint, links, spell, the snippet self-test, the CLI index, and the search index. The pre-commit hook applies the lint, spell, and link checks to staged files automatically.
+   `npm test` runs lint, links, spell, the snippet self-test, behavior checks, the CLI index, and the search index in order. Behavior checks exercise CLI exit codes and rendered content, and build the print export to verify generated links and anchors. The pre-commit hook applies the lint, spell, and link checks to staged files automatically.
+
+   CI additionally runs `npm run check:browser` with Playwright Chromium and `npm run check:rendered` with the locked Ruby Markdown renderer. Run these for changes affecting search or heading IDs; [Testing](README.md#testing) documents their optional local setup. They are separate from the Node-only gate. Neither contacts the published site.
 
    Both index checks compare regenerated output with `HEAD`, so correct, uncommitted content and index changes still produce a diff failure. Run `npm run build:cli-index` and `npm run build:index` explicitly before reviewing the generated changes; the first index failure stops `npm test` before it reaches the second check. Commit each index with its source changes, then rerun the suite.
 
@@ -43,7 +45,7 @@ tested_on: git 2.43
 ---
 ```
 
-- `last_reviewed` (**required**): the ISO date (`YYYY-MM-DD`) on which you last verified the page's content. **Update it whenever you edit a page.** It is a manual attestation ("I checked this page on this date"), not a value derived from git — nothing computes it for you and nothing forces you to bump it, so keeping it honest is on the contributor. Dates are intentionally staggered to each page's real last-edited date so pages cross the staleness line gradually rather than all at once.
+- `last_reviewed` (**required**): the ISO date (`YYYY-MM-DD`) on which a human last verified the page's content. **Update it only after reviewing the content, not after every edit.** It is a manual attestation ("I checked this page on this date"), not a value derived from git — nothing computes it for you and nothing forces you to bump it, so keeping it honest is on the contributor. An automated check or AI-assisted edit alone does not attest to a human review. Dates remain specific to each page's actual review so pages cross the staleness line gradually rather than all at once.
 - `tested_on` (**optional**): the tool version the commands were verified against. It may be a string (`tested_on: git 2.43`) or a YAML list when several versions were checked:
 
   ```yaml

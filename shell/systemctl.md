@@ -54,7 +54,7 @@ systemctl is-enabled [unit]
 ## Inspect
 
 ```bash
-# List loaded units that are active
+# List loaded units that are active, pending, or failed
 systemctl list-units
 
 # List installed unit files and their enablement state
@@ -107,7 +107,7 @@ systemctl --user status
 
 ## Notes
 
-* System units require `sudo`; user units managed with `systemctl --user` run under your own session and do not.
+* Changing system units usually requires `sudo` or authorization; read-only status commands usually do not. User units managed with `systemctl --user` run under your own session.
 * User units live under `~/.config/systemd/user/` and only run while you are logged in (unless lingering is enabled).
 * Run `systemctl daemon-reload` after creating or editing a unit file so systemd picks up the changes.
 * See the [systemd docs](https://www.freedesktop.org/wiki/Software/systemd/) and the [`systemctl(1)` man page](https://man7.org/linux/man-pages/man1/systemctl.1.html) for full details.

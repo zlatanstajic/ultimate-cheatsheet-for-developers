@@ -60,7 +60,7 @@ tmux new-window -n [name]
 # Split the current pane vertically (in-tmux keybinding): C-b %
 # Split the current pane horizontally (in-tmux keybinding): C-b "
 # Navigate between panes (in-tmux keybinding): C-b [arrow]
-# Resize the current pane (in-tmux keybinding): C-b [arrow] held
+# Resize the current pane (in-tmux keybinding): C-b then Ctrl+[arrow]
 # Toggle zoom for the current pane (in-tmux keybinding): C-b z
 ```
 

@@ -88,7 +88,7 @@ ssh -N -f -L [local]:[host]:[remote] [user]@[host]
 # Remote host fingerprints are recorded in ~/.ssh/known_hosts
 # Authorized public keys live in ~/.ssh/authorized_keys on the server
 
-# Fetch a host's public key for known_hosts
+# Fetch a host's public key for known_hosts (verify its fingerprint through a trusted channel first)
 ssh-keyscan [host] >> ~/.ssh/known_hosts
 ```
 
@@ -99,7 +99,7 @@ ssh-keyscan [host] >> ~/.ssh/known_hosts
 * Prefer `ed25519` keys over RSA — they are smaller, faster, and offer strong security by default.
 * Use agent forwarding (`-A`) sparingly; a compromised intermediate host can hijack your forwarded agent.
 * Verify host-key fingerprints on first connection to guard against man-in-the-middle attacks; never blindly accept unknown keys.
-* Restrict key files to `chmod 600` and the `~/.ssh` directory to `700`, or the client will refuse to use them.
+* Restrict private key files to `chmod 600` and the `~/.ssh` directory to `700`. The client ignores private keys accessible to other users; server-side permission checks also apply to authorized keys.
 * See the [OpenSSH manual](https://man.openbsd.org/ssh) for the full set of options and configuration directives.
 
 [⬆ back to top](#table-of-contents)

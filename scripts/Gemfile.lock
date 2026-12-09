@@ -1,0 +1,18 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    kramdown (2.4.0)
+      rexml
+    kramdown-parser-gfm (1.1.0)
+      kramdown (~> 2.0)
+    rexml (3.4.7)
+
+PLATFORMS
+  x86_64-linux
+
+DEPENDENCIES
+  kramdown (= 2.4.0)
+  kramdown-parser-gfm (= 1.1.0)
+
+BUNDLED WITH
+   2.3.23
