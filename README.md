@@ -118,6 +118,8 @@ Reading the cheatsheets needs nothing installed — open any Markdown file on Gi
 - Node.js 20 or newer to run the CLI itself, which is what the `engines` field and the badge above declare; its runtime dependencies need no more than that
 - Python 3 with [Pillow](https://pypi.org/project/pillow/), only to regenerate the [Open Graph image](#open-graph-image)
 - Ruby with [Jekyll](https://jekyllrb.com/), only to preview the published site locally; GitHub Pages builds it on push
+- Ruby with Bundler, only for the rendered-anchor check; [`scripts/Gemfile`](scripts/Gemfile) defines the locked Markdown renderer and GFM parser used by that check
+- Playwright Chromium, only for the browser-search check; install its browser with `npx playwright install chromium` after `npm install`
 
 ### Local Setup
 
@@ -215,7 +217,7 @@ tested_on: git 2.43
 
 | Key | Required | Description |
 |---|---|---|
-| `last_reviewed` | Yes | ISO date (`YYYY-MM-DD`) on which the page content was last verified. A manual attestation; nothing derives it from git. |
+| `last_reviewed` | Yes | ISO date (`YYYY-MM-DD`) on which a human last verified the page content. A manual attestation; an edit or automated check does not update it. |
 | `tested_on` | No | Tool version the commands were verified against. A string, or a YAML list when several versions were checked. |
 
 Two report-only scripts read this metadata. Both always exit zero and neither is part of `npm test` or the pre-commit hook:
@@ -239,7 +241,21 @@ Run the complete validation suite:
 npm test
 ```
 
-That runs six gates in order: `lint:md`, `check:links`, `spell`, `check:snippets`, `check:cli-index`, `check:index`.
+That runs `lint:md`, `check:links`, `spell`, `check:snippets`, `check:behavior`, `check:cli-index`, and `check:index` in order. The behavior checks build the print export, verify generated navigation and anchors, and exercise CLI rendering, fuzzy matching, ambiguity, and exit codes.
+
+Two additional checks run in CI and can be run locally after installing their optional tooling:
+
+```bash
+# Compare search anchors and source fragment links with the locked Kramdown GFM renderer
+bundle install --gemfile scripts/Gemfile
+npm run check:rendered
+
+# Exercise browser search, keyboard navigation, accessible status, and index failures
+npx playwright install chromium
+npm run check:browser
+```
+
+The rendered check uses the Markdown renderer directly; it does not build the full Jekyll site. The browser check serves local content and makes no requests to the published site. These checks require Ruby or Chromium respectively, so they remain separate from the Node-only `npm test` gate.
 
 Both index checks rebuild their artifact and compare it with `HEAD`. After a content edit, regenerate both indexes with `npm run build:cli-index` and `npm run build:index`; the index gates still report a diff until the content and generated artifacts are committed together. This is expected for uncommitted changes, even when generation succeeds. Because the CLI check runs first, its failure prevents the search-index check from running in that invocation.
 
@@ -266,7 +282,7 @@ Four GitHub Actions workflows run against this repository:
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | Push and pull requests to `master` | Runs the gate on Node 22.22.1 and the current LTS, plus a CLI smoke test on Node 20 |
+| [`ci.yml`](.github/workflows/ci.yml) | Push and pull requests to `master` | Runs the gate on Node 22.22.1 and the current LTS, CLI behavior tests on Node 20, browser-search checks, and rendered GFM anchor checks |
 | [`check-links.yml`](.github/workflows/check-links.yml) | Mondays 07:00 UTC, manual | Checks external URLs in every tracked page; reports rot, gates nothing |
 | [`check-freshness.yml`](.github/workflows/check-freshness.yml) | Content pushes, Mondays 06:00 UTC, manual | Rebuilds the freshness badge JSON and commits any change |
 | [`release-export.yml`](.github/workflows/release-export.yml) | Manual, takes an existing `tag` input | Checks out that tag, builds both exports, and attaches them to its GitHub Release |

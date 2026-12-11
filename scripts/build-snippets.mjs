@@ -231,7 +231,7 @@ function runChecks(snippets) {
     "jq pipe: [key]/[file.json] rewritten, empty [] untouched",
     sameBody(
       bodyOf("jq: Pipe one filter into the next (extract a field from each element)"),
-      ["jq '.[] | .${1:key}' ${2:file.json}"],
+      ["jq '.[] | .[\"${1:key}\"]' ${2:file.json}"],
     ),
   );
   assert(

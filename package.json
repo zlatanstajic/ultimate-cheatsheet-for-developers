@@ -37,7 +37,10 @@
     "check:links": "git ls-files -z \"*.md\" | xargs -0 -n1 markdown-link-check --config .mlc-config.json",
     "check:links:external": "git ls-files -z \"*.md\" | xargs -0 -n1 markdown-link-check --config .mlc-config.external.json",
     "spell": "git ls-files -z \"*.md\" | xargs -0 -n1 cspell",
-    "test": "npm run lint:md && npm run check:links && npm run spell && npm run check:snippets && npm run check:cli-index && npm run check:index",
+    "test": "npm run lint:md && npm run check:links && npm run spell && npm run check:snippets && npm run check:behavior && npm run check:cli-index && npm run check:index",
+    "check:behavior": "npm run build:print && node --test scripts/tests/*.test.mjs",
+    "check:browser": "npm run build:print && node scripts/test-search.mjs",
+    "check:rendered": "BUNDLE_GEMFILE=scripts/Gemfile bundle exec ruby scripts/check-rendered-anchors.rb",
     "build:index": "node scripts/build-search-index.mjs",
     "build:cli-index": "node scripts/build-cli-index.mjs",
     "check:cli-index": "node scripts/build-cli-index.mjs && git diff HEAD --exit-code -- assets/cli-index.json",
@@ -60,18 +63,29 @@
   },
   "dependencies": {
     "fuse.js": "^7.5.0",
-    "marked": "^15.0.0",
-    "marked-terminal": "^8.0.0"
+    "marked": "^18.4.0",
+    "marked-terminal": "^8.0.1"
+  },
+  "overrides": {
+    "cheerio-select": {
+      "css-what": "^8.1.0",
+      "css-select": {
+        "css-what": "^8.1.0"
+      }
+    },
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10"
   },
   "devDependencies": {
-    "cspell": "^10.5.0",
+    "cspell": "^10.5.2",
     "husky": "^9.1.7",
     "js-yaml": "^5.5.0",
-    "lint-staged": "^17.6.0",
+    "lint-staged": "^17.6.2",
     "lunr": "2.3.9",
     "markdown-link-check": "^3.15.0",
     "mdast-util-to-string": "^4.0.0",
-    "remark-cli": "^12.0.0",
+    "playwright": "^1.65.2",
+    "remark-cli": "^12.0.1",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",

@@ -55,7 +55,7 @@ node --heapsnapshot-signal=SIGUSR2 [filename.js]
 # Re-run the entry file whenever a watched file changes
 node --watch [filename.js]
 
-# Restrict the watcher to a specific path
+# Restrict the watcher to a specific path (macOS and Windows only)
 node --watch-path=[dir] [filename.js]
 
 # Load environment variables from a file before running
@@ -64,13 +64,13 @@ node --env-file=[.env] [filename.js]
 # Run an ES module explicitly
 node [filename.mjs]
 
-# Treat a .js file as ES module syntax
-node --input-type=module [filename.js]
+# Treat code passed through standard input as ES module syntax
+node --input-type=module < [filename.js]
 
-# Run TypeScript by stripping types (experimental)
+# Run TypeScript by stripping types (requires Node 22.6 or newer)
 node --experimental-strip-types [filename.ts]
 
-# Enable the experimental built-in test runner
+# Run the built-in test runner
 node --test
 
 # Filter the test runner to matching test names

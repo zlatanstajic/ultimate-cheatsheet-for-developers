@@ -9,7 +9,9 @@ title: Search
 
 <input type="search" id="search-input" placeholder="e.g. git stash" autofocus disabled aria-label="Search query" />
 
-<ul id="search-results"></ul>
+<div id="search-status" role="status" aria-live="polite" aria-atomic="true">
+  <ul id="search-results"></ul>
+</div>
 
 <script>
   window.SEARCH_BASEURL = "{{ site.baseurl }}";

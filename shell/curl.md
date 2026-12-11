@@ -24,7 +24,7 @@ Read more about [cURL](https://curl.se/).
 curl -sI -L [url]
 
 # Get page content (suppress progress meter)
-curl [url]
+curl -s [url]
 
 # Download to file using a local name
 curl -o [file] [url]
@@ -107,10 +107,10 @@ curl --connect-timeout [seconds] [url]
 # Cap the total time allowed for the whole operation
 curl --max-time [seconds] [url]
 
-# Retry transient failures with exponential backoff
+# Retry transient failures with a fixed delay (omit --retry-delay for exponential backoff)
 curl --retry [count] --retry-delay [seconds] [url]
 
-# Retry on connection refused / reset as well as transient HTTP errors
+# Retry on connection refused as well as other transient errors
 curl --retry [count] --retry-connrefused [url]
 ```
 
@@ -120,13 +120,13 @@ curl --retry [count] --retry-connrefused [url]
 
 * Prefer [`jq`](https://jqlang.github.io/jq/) over `json_pp` for JSON pretty-printing — it is faster, more portable, and supports filtering.
 * Avoid `-X POST` when using `--data` or `-d`; curl infers the method automatically.
-* Prefer bearer token auth (`-H "Authorization: Bearer [token]"`) over `-u user:pass` for API calls to avoid credentials leaking in process listings.
+* Use the authentication method the server requires. Both bearer tokens in `-H` and passwords in `-u` can appear in shell history; command-line secrets may also be exposed in process listings. Keep real credentials out of pasted commands.
 * Add `--compressed` when the server supports gzip/brotli to reduce transfer size.
 * In shell scripts, always add `--fail` so curl exits with a non-zero code on HTTP 4xx/5xx responses.
 * On Windows/PowerShell, use double quotes carefully; prefer storing JSON in a file and using `--data @file.json`.
 * Use `--data-urlencode` instead of `-d` when a field value contains spaces or special characters — plain `-d` does not encode them.
 * `-F` switches the request to `multipart/form-data`; do not mix it with `-d` in the same request.
-* Always pair `--retry` with `--max-time` (or `--connect-timeout`) so a hung host cannot make retries run indefinitely.
+* Pair `--retry` with `--max-time` to bound each transfer and `--retry-max-time` to limit when further retries may start. `--connect-timeout` limits only the connection phase.
 * `-w` accepts many variables (`%{http_code}`, `%{time_total}`, ...) and is the lightweight way to script timing and status checks without extra tooling.
 
 [⬆ back to top](#table-of-contents)
