@@ -63,8 +63,8 @@
   },
   "dependencies": {
     "fuse.js": "^7.5.0",
-    "marked": "^18.4.0",
-    "marked-terminal": "^8.0.1"
+    "marked": "^18.4.1",
+    "marked-terminal": "^8.0.2"
   },
   "overrides": {
     "cheerio-select": {
