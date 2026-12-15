@@ -5,7 +5,10 @@
 .vscode/
 dist/
 node_modules/
+.bundle/
+scripts/.bundle/
 tests/
+!scripts/tests/
 _site/
 .jekyll-cache/
 .jekyll-metadata

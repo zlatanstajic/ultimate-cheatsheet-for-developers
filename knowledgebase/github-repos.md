@@ -40,6 +40,7 @@ last_reviewed: 2026-09-16
 |[TimesFM](https://github.com/google-research/timesfm)|TimesFM (Time Series Foundation Model) is a pretrained time-series foundation model developed by Google Research for time-series forecasting.|
 |[Whisper](https://github.com/openai/whisper)|Robust speech recognition via large-scale weak supervision.|
 |[Top GitHub Users By Country](https://github.com/gayanvoice/top-github-users)|Check your ranking among the most active GitHub users in your country.|
+|[GitFut](https://github.com/Younesfdj/gitfut)|Turn your GitHub stats into a World Cup-style player card.|
 
 [⬆ back to top](#table-of-contents)
 
@@ -106,6 +107,7 @@ last_reviewed: 2026-09-16
 |[CLI-Anything](https://github.com/HKUDS/CLI-Anything)|Tools for building command-line interfaces that let AI agents use existing software.|
 |[Headroom](https://github.com/headroomlabs-ai/headroom)|Library, proxy, and MCP server that compresses tool outputs, logs, files, and RAG chunks before they reach the LLM, so coding agents use fewer tokens.|
 |[career-ops](https://github.com/career-ops-hq/career-ops)|AI job search agent that scans job boards, scores each job against your CV, and tailors your resume and cover letter, running as a Claude Code plugin or in Codex and other AI CLIs.|
+|[BLA](https://github.com/qybaihe/bla)|Open-source MCP server and CLI that protects software releases, from JavaScript and Python to native binaries and Android apps, against AI reverse-engineering agents.|
 
 [⬆ back to top](#table-of-contents)
 
@@ -133,6 +135,7 @@ last_reviewed: 2026-09-16
 |[FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi)|An OpenAI-compatible gateway with routing and automatic failover across free LLM providers.|
 |[Immich](https://github.com/immich-app/immich)|High performance self-hosted photo and video management solution.|
 |[Local AI Image Generator](https://github.com/Junpapapo/Local-AI-Image-Generator)|Offline Stable Diffusion image generation studio for Windows that runs without manual setup.|
+|[f\*ck_data_brokers.py](https://github.com/gary23w/f-ck_data_brokers)|Python script that sends opt-out and deletion requests to data brokers on your behalf.|
 
 [⬆ back to top](#table-of-contents)
 
@@ -205,6 +208,8 @@ last_reviewed: 2026-09-16
 |[Larastan](https://github.com/nunomaduro/larastan)|PHPStan wrapper for Laravel.|
 |[Laravel API to Postman](https://github.com/andreaselia/laravel-api-to-postman)|Generate a Postman collection automatically from your Laravel API.|
 |[Laravel Truss](https://github.com/albertoarena/laravel-truss)|Live database structure viewer that renders your schema as a scrollable, zoomable ER diagram. Structure only, never data.|
+|[LaRecipe](https://github.com/saleem-hadad/larecipe)|Documentation package for Laravel that publishes a browsable site and gives coding agents access through Markdown and MCP.|
+|[Laravel Boost](https://github.com/laravel/boost)|MCP server that gives coding agents Laravel-specific tools and documentation for local development.|
 
 [⬆ back to top](#table-of-contents)
 

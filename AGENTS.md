@@ -21,12 +21,15 @@ Do not "fix" a Node 20 tooling failure by raising `engines`: that would narrow w
 
 ```bash
 npm install                  # installs tooling and the Husky hook via `prepare`
-npm test                     # gate: lint:md → check:links → spell → check:snippets → check:cli-index → check:index
+npm test                     # gate: lint:md → check:links → spell → check:snippets → check:behavior → check:cli-index → check:index
 npm run lint:md              # remark-cli, --frail (warnings are errors)
 npm run check:links          # markdown-link-check, relative links and anchors only — no network
 npm run check:links:external # markdown-link-check, external URLs; scheduled, deliberately NOT in the gate
 npm run spell                # cspell over every tracked .md
 npm run check:snippets       # snippet-builder self-test; part of the gate
+npm run check:behavior       # CLI behavior and generated print/search navigation; part of the gate
+npm run check:browser        # separate CI/local browser search checks; needs Playwright Chromium
+npm run check:rendered       # separate CI/local GFM anchor check; needs bundle install --gemfile scripts/Gemfile
 npm run build:cli-index      # regenerate assets/cli-index.json (required after content edits)
 npm run build:index          # regenerate assets/search-index.json (the hook also does this)
 npm run build:export         # dist/print/** and dist/snippets/cheatsheets.code-snippets
@@ -83,7 +86,7 @@ npx markdown-link-check --config .mlc-config.external.json shell/git.md  # exter
 - `last_reviewed` in each content page's frontmatter means "a human verified this page on this date". Nothing computes it, nothing bumps it, and no check requires it. `tested_on` is optional and may be a string or a YAML list.
 - `scripts/check-freshness.mjs` and `scripts/check-review-drift.mjs` both **always `process.exit(0)`**, deliberately, even on parse errors. They are absent from `npm test` and from the pre-commit hook. Do not wire them into the gate or make them exit non-zero on stale pages; a stale attestation is a reporting signal, not a build failure.
 - `check-freshness.mjs` uses a fixed `STALE_DAYS = 183` epoch subtraction rather than `setMonth(-6)`, because calendar-month arithmetic rolls over unpredictably when run on the 29th–31st. It also excludes `shell/README.md` and `knowledgebase/README.md` from the count (navigation, not cheatsheets) and prints a distinct `WARN:` line for typo'd keys so they are not folded into "missing". All three are intentional.
-- `last_reviewed` dates across pages are intentionally staggered to each page's real last-edit date, not normalized to one date, so pages cross the staleness line gradually. Do not bulk-update them.
+- `last_reviewed` dates across pages record each page's actual human review, not its last edit or one normalized date, so pages cross the staleness line gradually. Do not bulk-update them or treat automated verification as a human attestation.
 
 ## The snippet builder self-test asserts against real cheatsheet content
 
@@ -97,12 +100,15 @@ npx markdown-link-check --config .mlc-config.external.json shell/git.md  # exter
 - `npm test` now ends with `check:index`, which rebuilds the index and runs `git diff HEAD --exit-code -- assets/search-index.json`. A commit made with `--no-verify`, or a change landed without the hook, therefore no longer ships a stale index silently: the gate fails until the rebuilt index is committed. Run `npm run build:index` by hand in that case.
 - Like `check:cli-index`, it compares against **HEAD** rather than the working tree, so regenerating the index without committing it still fails the gate.
 - Section anchors in the index come from `slugify()`/`dedupeSlug()` in `scripts/lib/markdown-helpers.mjs`, which replicate kramdown's GitHub-style slugging (including `-1`, `-2` suffixes for repeated headings) so the generated links match what Jekyll actually renders. Swapping in a generic slug library breaks every deep link.
+- The print builder imports those same helpers. Each whitespace character becomes a hyphen after punctuation removal: `Methods & Data` produces `methods--data`. `check:behavior` compares generated search anchors with print IDs; `check:rendered` checks against the locked Kramdown GFM renderer, separately from the Node-only gate.
+- Print links to source files excluded by Jekyll must point to GitHub source. This includes `LICENSE.md`, `CONTRIBUTING.md`, `scripts/`, `bin/`, and default hidden/configuration paths. Published pages outside the export, assets, and `search.html` keep their Pages URLs; published Markdown links use `.html`. Keep publishing exclusions; do not fix export links by changing what Pages publishes.
 
 ## One workflow commits to master; a second must not fight it
 
 - `ci.yml` declares `permissions: contents: read` and cancels superseded **pull request** runs through its own `ci-*` concurrency group. Cancellation is safe there only because the workflow writes nothing; master pushes are deliberately not cancelled, so every landed commit keeps its own gate result.
-- `ci.yml` runs `npm test` on a Node matrix of `"22.22.1"` and `lts/*`, with `fail-fast: false` so a failure on one version still reports the other. `"22.22.1"` is the development floor (see Commands); testing only `lts/*` let a script use a newer built-in and still pass, breaking the documented minimum for somebody else. The runtime floor, Node 20 from `engines`, is checked by the separate `cli` job, which runs the binary rather than the gate. The gate it runs makes no network calls — that is what keeps this workflow deterministic, and why the external link check lives elsewhere.
-- `release-export.yml` pins `softprops/action-gh-release` to a commit SHA with a trailing version comment (currently `efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3`), because it is a third-party action inside a `contents: write` job. Keep the pin and the comment together — `.github/dependabot.yml` updates both.
+- `ci.yml` runs `npm test` on a Node matrix of `"22.22.1"` and `lts/*`, with `fail-fast: false` so a failure on one version still reports the other. `"22.22.1"` is the development floor (see Commands); testing only `lts/*` let a script use a newer built-in and still pass, breaking the documented minimum for somebody else. The runtime floor, Node 20 from `engines`, is checked by the separate `cli` job, which runs `scripts/tests/cli.test.mjs` using runtime dependencies only. The gate it runs makes no network calls — that is what keeps this workflow deterministic, and why the external link check lives elsewhere.
+- Separate read-only CI jobs run `check:browser` with Chromium and `check:rendered` with the Ruby dependencies locked by `scripts/Gemfile.lock`. Keep this test bundle under `scripts/` so it does not change GitHub Pages dependency discovery. Browser checks cover local search and keyboard navigation; rendered checks compare source fragment links and search-index anchors against Kramdown GFM output. Neither is a full Jekyll build or a published-site check.
+- `release-export.yml` pins `softprops/action-gh-release` to a commit SHA with a trailing version comment, because it is a third-party action inside a `contents: write` job. The workflow is the source of truth for the current pin. Keep the pin and the comment together — `.github/dependabot.yml` updates both.
 
 - `check-freshness.yml` (badge JSON) pushes to `master` as `github-actions[bot]`. It commits with `[skip ci]` so its own push does not retrigger CI in a loop, guards with `git diff --quiet` so it only commits real changes, and holds the `auto-commit-master` concurrency group with `cancel-in-progress: false` so concurrent runs queue on the `git pull --rebase` / `git push` instead of racing.
 - Another workflow that pushes to `master` must join that same group and carry `[skip ci]`. `release-export.yml` does not push to master, which is why it stays out of the group.
