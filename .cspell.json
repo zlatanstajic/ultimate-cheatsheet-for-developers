@@ -108,6 +108,9 @@
     "Hypit",
     "LLMAPI",
     "Immich",
-    "phast"
+    "phast",
+    "browsable",
+    "npmtrends",
+    "gstack"
   ]
 }

@@ -25,16 +25,16 @@ Read more about [jq](https://jqlang.github.io/jq/).
 jq '.' [file.json]
 
 # Access a single field by key
-jq '.[key]' [file.json]
+jq '.["[key]"]' [file.json]
 
-# Access an array element by index
-jq '.[index]' [file.json]
+# Access the first array element (indexes start at zero)
+jq '.[0]' [file.json]
 
 # Iterate over all elements of an array
 jq '.[]' [file.json]
 
 # Pipe one filter into the next (extract a field from each element)
-jq '.[] | .[key]' [file.json]
+jq '.[] | .["[key]"]' [file.json]
 ```
 
 [⬆ back to top](#table-of-contents)

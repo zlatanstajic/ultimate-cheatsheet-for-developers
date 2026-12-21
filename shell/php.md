@@ -98,7 +98,7 @@ php --rf [function]
 # Show reflection information for a class
 php --rc [class]
 
-# Show information for an INI directive
+# Show configuration information for an extension
 php --ri [ext]
 
 # Filter phpinfo output for a single setting

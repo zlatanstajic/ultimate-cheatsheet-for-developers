@@ -3,7 +3,7 @@
   "retryCount": 3,
   "fallbackRetryDelay": "30s",
   "timeout": "20s",
-  "aliveStatusCodes": [200, 206, 403, 999],
+  "aliveStatusCodes": [200, 206, 403, 429, 999],
   "ignorePatterns": [
     { "pattern": "#L\\d+$" }
   ]
