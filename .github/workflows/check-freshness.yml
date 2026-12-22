@@ -17,8 +17,10 @@ on:
 # protection is enabled on master it must allow this bot to push. The commit
 # message carries [skip ci] so the resulting push does not retrigger CI (or this
 # workflow) in a loop.
+#
+# Default for every job; only the commit job raises it to write.
 permissions:
-  contents: write
+  contents: read
 
 # This bot pushes to master, so it holds a named concurrency group that
 # serializes its rebase/push (cancel-in-progress: false → queue rather than
@@ -28,14 +30,20 @@ concurrency:
   group: auto-commit-master
   cancel-in-progress: false
 
+# Two jobs keep the write token away from npm code: `build` runs every
+# dependency with a read-only token, and `commit` holds contents: write but
+# runs no npm step. A compromised devDependency can then at worst produce a
+# wrong badge, not push arbitrary changes to master.
 jobs:
-  check-freshness:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           # Manual dispatch may select another branch; this bot always owns master.
           ref: master
+          # Keep the token out of .git/config while dependency code runs.
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
@@ -43,8 +51,32 @@ jobs:
       - run: npm ci
       # Report-only: the script always exits zero, so this step never gates the workflow.
       - run: npm run check:freshness
+      - uses: actions/upload-artifact@v7
+        with:
+          name: freshness-badge
+          path: assets/freshness-badge.json
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # No setup-node and no npm: this job only commits what `build` produced.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+      - uses: actions/download-artifact@v8
+        with:
+          name: freshness-badge
+          path: ${{ runner.temp }}/freshness-badge
       - name: Commit updated badge
+        env:
+          BADGE: ${{ runner.temp }}/freshness-badge/freshness-badge.json
         run: |
+          cp "$BADGE" assets/freshness-badge.json
           # git diff --quiet guard: only commit/push when the badge actually changed.
           git diff --quiet -- assets/freshness-badge.json || (
             git config user.name "github-actions[bot]"

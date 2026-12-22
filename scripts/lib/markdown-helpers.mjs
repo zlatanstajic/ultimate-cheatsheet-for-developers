@@ -5,16 +5,15 @@
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// Replicates kramdown's GitHub-style heading slugging: lowercase, drop
-// characters that are not word chars / spaces / hyphens, collapse spaces to
-// single hyphens. Validated against existing TOCs (e.g. shell/git.md exposes
-// "#stash" and "#example-alias-commands").
+// Replicates Kramdown's GFM heading IDs: punctuation is removed and each
+// whitespace character becomes a hyphen (so "Methods & Data" is
+// "methods--data").
 export function slugify(text) {
   return text
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
     .trim()
-    .replace(/\s+/g, "-");
+    .replace(/\s/g, "-");
 }
 
 // Mirrors kramdown's intra-document duplicate-anchor handling: the first

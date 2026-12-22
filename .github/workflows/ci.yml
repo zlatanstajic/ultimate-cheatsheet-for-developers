@@ -59,6 +59,38 @@ jobs:
       # check-links.yml instead, so this stays deterministic.
       - run: npm test
 
+  browser:
+    name: Browser search
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:browser
+
+  rendered:
+    name: Rendered Kramdown GFM anchors
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_GEMFILE: scripts/Gemfile
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+          cache: npm
+      - run: npm ci
+      - run: npm run build:index
+      - run: npm run check:rendered
+
   cli:
     name: CLI on the engines floor (Node 20)
     runs-on: ubuntu-latest
@@ -73,8 +105,7 @@ jobs:
       # that installs Husky and Husky is a devDependency; a consumer installing
       # the published tarball does not run it either.
       - run: npm ci --omit=dev --ignore-scripts
-      # There is no CLI test suite, so these two calls are the smoke test that
-      # keeps `engines: >=20` a checked claim rather than an assumption: they
-      # exercise index loading, the help path, and one rendered section.
-      - run: node bin/ucheat.mjs --help
-      - run: node bin/ucheat.mjs git stash
+      # The behavior tests exercise index loading, listing, exact/fuzzy section
+      # rendering, no-match handling, ambiguity, and exit codes using only the
+      # runtime dependencies shipped to CLI consumers.
+      - run: node --test scripts/tests/cli.test.mjs
