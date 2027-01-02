@@ -79,7 +79,7 @@
       }
     },
     "glob": "^15.0.0",
-    "minimatch": "^11.0.10"
+    "minimatch": "^11.0.31"
   },
   "devDependencies": {
     "cspell": "^10.5.2",
